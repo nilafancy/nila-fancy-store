@@ -727,7 +727,7 @@ export function OrdersAdminClient({ settings }: { settings: StoreSettings }) {
             <button type="button" onClick={() => setInvoiceOrder(null)} className="no-print absolute top-4 right-4 rounded-full border border-[#CFD5DC] p-2 hover:bg-[#FCEEF3] cursor-pointer">
               <X className="h-4 w-4" />
             </button>
-            <InvoiceViewer order={invoiceOrder} settings={settings} defaultFormat="a4" />
+            <InvoiceViewer order={invoiceOrder} settings={settings} defaultFormat="a4" showWhatsAppShare />
           </div>
         </div>
       )}

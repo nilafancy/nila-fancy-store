@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   CheckCircle2,
   History,
+  MessageCircle,
   Minus,
   Plus,
   Printer,
@@ -20,6 +21,11 @@ import { StatusBadge } from "@/components/ui/badge";
 import { InvoiceViewer } from "@/components/invoice/invoice-viewer";
 import { extractInclusiveGstPaise, formatINR, getDiscountedPricePaise, rupeesToPaise } from "@/lib/money";
 import { formatDateTime } from "@/lib/utils";
+import {
+  buildWhatsAppBillMessage,
+  buildWhatsAppBillUrl,
+  normalizeWhatsAppPhone,
+} from "@/lib/whatsapp";
 import type { Customer, Order, Product, StoreSettings } from "@/lib/types";
 
 interface PosLine {
@@ -199,6 +205,9 @@ export function PosClient({
       toast.success(`Bill ${data.order.order_number} completed & stock updated!`);
       setActiveInvoice(data.order);
       setCart([]);
+      setSelectedCustomerId("");
+      setCustomerName("Walk-in Customer");
+      setCustomerPhone("");
       setDiscountRupees("0");
       setCashReceived("");
       setSplitCash("");
@@ -211,6 +220,19 @@ export function PosClient({
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleQuickWhatsApp = (order: Order) => {
+    const normalized = normalizeWhatsAppPhone(order.customer_phone);
+    if (!normalized) {
+      setActiveInvoice(order);
+      toast.info("Enter the customer's WhatsApp number to send this bill.");
+      return;
+    }
+    const message = buildWhatsAppBillMessage(order, settings);
+    const url = buildWhatsAppBillUrl(normalized, message);
+    window.open(url, "_blank", "noopener,noreferrer");
+    toast.success(`Opening WhatsApp bill for ${order.customer_phone}...`);
   };
 
   return (
@@ -264,15 +286,31 @@ export function PosClient({
                   {history.map((o) => (
                     <tr key={o.id} className="hover:bg-[#FFF8FA]">
                       <td className="py-3 pr-4 font-bold">{o.invoice?.invoice_number || o.order_number}</td>
-                      <td className="py-3 pr-4">{o.customer_name}</td>
+                      <td className="py-3 pr-4">
+                        <div className="font-medium text-[#24181E]">{o.customer_name}</div>
+                        {o.customer_phone && (
+                          <div className="text-[10px] text-[#75616B]">{o.customer_phone}</div>
+                        )}
+                      </td>
                       <td className="py-3 pr-4 uppercase">{o.payment_method}</td>
                       <td className="py-3 pr-4"><StatusBadge status={o.order_status} /></td>
                       <td className="py-3 pr-4 text-right font-bold tabular-nums">{formatINR(o.total_paise, true)}</td>
                       <td className="py-3 pr-4 text-[#75616B]">{formatDateTime(o.created_at)}</td>
                       <td className="py-3">
-                        <Button size="sm" variant="outline" onClick={() => setActiveInvoice(o)}>
-                          <Printer className="h-3.5 w-3.5" /> Receipt
-                        </Button>
+                        <div className="flex items-center gap-1.5">
+                          <Button size="sm" variant="outline" onClick={() => setActiveInvoice(o)}>
+                            <Printer className="h-3.5 w-3.5" /> Receipt
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleQuickWhatsApp(o)}
+                            className="border-emerald-200 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50"
+                            title={o.customer_phone ? `Send bill to ${o.customer_phone} on WhatsApp` : "Add phone number to send on WhatsApp"}
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -363,9 +401,10 @@ export function PosClient({
               </Select>
               <Input
                 className="sm:col-span-5 text-xs"
+                type="tel"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="Customer phone"
+                placeholder="WhatsApp / Phone #"
               />
             </div>
 
@@ -558,7 +597,7 @@ export function PosClient({
             <h3 className="no-print font-display mb-4 text-2xl font-semibold text-[#24181E]">
               Tax Invoice — {activeInvoice.invoice?.invoice_number || activeInvoice.order_number}
             </h3>
-            <InvoiceViewer order={activeInvoice} settings={settings} defaultFormat="80mm" />
+            <InvoiceViewer order={activeInvoice} settings={settings} defaultFormat="80mm" showWhatsAppShare />
           </div>
         </div>
       )}
