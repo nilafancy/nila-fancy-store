@@ -22,23 +22,16 @@ export default async function HomePage() {
   return (
     <StorefrontShell>
       {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-[#FCEEF3]">
-        <div className="relative mx-auto min-h-[500px] max-w-7xl lg:min-h-[580px]">
-          <img
-            src={hero.bannerUrl || "/images/hero-banner.jpg"}
-            alt={hero.title}
-            className="absolute inset-0 h-full w-full object-cover object-right"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FFF8FA]/95 via-[#FCEEF3]/82 to-transparent lg:w-[68%]" />
-
-          <div className="relative z-10 flex min-h-[500px] max-w-xl flex-col justify-center px-5 py-16 sm:px-8 lg:min-h-[580px] lg:px-12">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#FFF8FA] via-[#FCEEF3] to-[#F8D8E4]/65">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12 lg:py-16">
+          <div className="flex flex-col justify-center lg:col-span-6">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#9E2A55]">
               {hero.eyebrow}
             </p>
-            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-[#24181E] sm:text-5xl lg:text-[56px]">
+            <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-[#24181E] sm:text-5xl lg:text-[52px]">
               {hero.title}
             </h1>
-            <p className="mt-5 text-sm leading-relaxed text-[#4A3740] sm:text-base">
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#4A3740] sm:text-base">
               {hero.subtitle}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -49,10 +42,20 @@ export default async function HomePage() {
                 </Button>
               </Link>
               <Link href={hero.secondaryHref || "/categories"}>
-                <Button size="lg" variant="outline" className="bg-white/85 backdrop-blur-sm">
+                <Button size="lg" variant="outline" className="bg-white/90 backdrop-blur-sm">
                   {hero.secondaryLabel || "Explore Categories"}
                 </Button>
               </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-3xl border border-[#F0B4CA]/80 bg-[#F9D7E2] shadow-[0_24px_60px_-24px_rgba(158,42,85,0.3)]">
+              <img
+                src={hero.bannerUrl || "/images/nila-brand-banner.jpg"}
+                alt="NILA FANCY STORE — Shop • Shine • Smile"
+                className="aspect-[3/2] h-auto w-full object-cover"
+              />
             </div>
           </div>
         </div>

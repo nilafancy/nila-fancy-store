@@ -51,7 +51,7 @@ export const DEFAULT_WEBSITE_CONTENT: WebsiteContentMap = {
     ctaHref: "/shop",
     secondaryLabel: "Explore Categories",
     secondaryHref: "/categories",
-    bannerUrl: "/images/hero-banner.jpg",
+    bannerUrl: "/images/nila-brand-banner.jpg",
   },
   promo: {
     eyebrow: "Curated Gift Hampers",

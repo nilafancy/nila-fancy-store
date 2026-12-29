@@ -18,8 +18,12 @@ export default async function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-12 overflow-hidden rounded-3xl border border-[#F0B4CA]/60">
-          <img src="/images/promo-banner.jpg" alt="NILA FANCY STORE" className="h-[340px] w-full object-cover" />
+        <div className="mx-auto mt-12 max-w-3xl overflow-hidden rounded-3xl border border-[#F0B4CA]/70 bg-[#F9D7E2] shadow-sm">
+          <img
+            src="/images/nila-brand-banner.jpg"
+            alt="NILA FANCY STORE — Shop • Shine • Smile"
+            className="aspect-[3/2] h-auto w-full object-cover"
+          />
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">

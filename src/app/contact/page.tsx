@@ -66,8 +66,12 @@ export default async function ContactPage() {
             )}
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-[#E4E7EB] bg-white">
-            <img src="/images/hero-banner.jpg" alt={settings.store_name} className="h-64 w-full object-cover" />
+          <div className="overflow-hidden rounded-3xl border border-[#F0B4CA]/60 bg-white">
+            <img
+              src="/images/nila-brand-banner.jpg"
+              alt={settings.store_name}
+              className="aspect-[3/2] h-auto w-full object-cover bg-[#F9D7E2]"
+            />
             <div className="p-6">
               <h2 className="font-display text-2xl font-semibold text-[#24181E]">Bulk &amp; Bridal Gift Orders</h2>
               <p className="mt-2 text-sm leading-relaxed text-[#75616B]">

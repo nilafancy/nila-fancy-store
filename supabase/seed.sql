@@ -45,7 +45,7 @@ INSERT INTO website_content (key, content) VALUES
     "ctaHref": "/shop",
     "secondaryLabel": "Explore Categories",
     "secondaryHref": "/categories",
-    "bannerUrl": "/images/hero-banner.jpg"
+    "bannerUrl": "/images/nila-brand-banner.jpg"
   }'::jsonb),
   ('promo', '{
     "eyebrow": "Curated Gift Hampers",
