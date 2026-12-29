@@ -205,30 +205,46 @@ function createInitialState(): LocalDatabaseState {
 }
 
 let memoryState: LocalDatabaseState | null = null;
+let fsDisabled = process.env.VERCEL === "1";
 
 function readState(): LocalDatabaseState {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (fsDisabled) {
+    if (!memoryState) memoryState = createInitialState();
+    return memoryState;
   }
-  if (!fs.existsSync(DB_FILE)) {
-    const initial = createInitialState();
-    writeState(initial);
-    memoryState = initial;
-    return initial;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(DB_FILE)) {
+      const initial = createInitialState();
+      writeState(initial);
+      memoryState = initial;
+      return initial;
+    }
+    const raw = fs.readFileSync(DB_FILE, "utf8");
+    memoryState = JSON.parse(raw) as LocalDatabaseState;
+    return memoryState;
+  } catch {
+    fsDisabled = true;
+    if (!memoryState) memoryState = createInitialState();
+    return memoryState;
   }
-  const raw = fs.readFileSync(DB_FILE, "utf8");
-  memoryState = JSON.parse(raw) as LocalDatabaseState;
-  return memoryState;
 }
 
 function writeState(state: LocalDatabaseState): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), "utf8");
-  fs.renameSync(tmpFile, DB_FILE);
   memoryState = state;
+  if (fsDisabled) return;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), "utf8");
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch {
+    fsDisabled = true;
+  }
 }
 
 function hydrateProduct(
