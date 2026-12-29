@@ -18,6 +18,7 @@ export function SettingsAdminClient() {
   const [users, setUsers] = useState<StaffSummary[]>([]);
   const [currentAdminId, setCurrentAdminId] = useState<string>("");
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [clearingLogs, setClearingLogs] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -157,6 +158,31 @@ export function SettingsAdminClient() {
       toast.error("Could not remove staff account");
     } finally {
       setRemovingId(null);
+    }
+  };
+
+  const handleClearAuditLogs = async () => {
+    if (
+      !confirm(
+        `Clear all ${logs.length} audit log record(s)? This permanently deletes previous audit history (a single AUDIT_LOGS_CLEARED entry will remain for accountability).`
+      )
+    ) {
+      return;
+    }
+    setClearingLogs(true);
+    try {
+      const res = await fetch("/api/admin/audit-logs", { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not clear audit logs");
+        return;
+      }
+      toast.success(`Cleared ${data.cleared ?? 0} previous audit log(s).`);
+      await loadAuditLogs();
+    } catch {
+      toast.error("Could not clear audit logs");
+    } finally {
+      setClearingLogs(false);
     }
   };
 
@@ -429,8 +455,25 @@ export function SettingsAdminClient() {
 
       {tab === "audit" && (
         <div className="overflow-hidden rounded-2xl border border-[#E4E7EB] bg-white">
-          <div className="flex items-center gap-2 border-b border-[#E4E7EB] bg-[#FFF8FA] px-5 py-3 text-xs font-bold text-[#24181E]">
-            <FileText className="h-4 w-4 text-[#D94B7F]" /> Security &amp; Activity Audit Trail ({logs.length})
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E7EB] bg-[#FFF8FA] px-5 py-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#24181E]">
+              <FileText className="h-4 w-4 text-[#D94B7F]" /> Security &amp; Activity Audit Trail ({logs.length})
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={clearingLogs || logs.length === 0}
+              onClick={handleClearAuditLogs}
+              className="border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
+            >
+              {clearingLogs ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
+              {clearingLogs ? "Clearing..." : "Clear Audit Logs"}
+            </Button>
           </div>
           <div className="max-h-[520px] overflow-auto">
             <table className="w-full text-left text-xs">
@@ -444,15 +487,23 @@ export function SettingsAdminClient() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F3F5]">
-                {logs.map((l) => (
-                  <tr key={l.id}>
-                    <td className="px-4 py-2.5 font-mono text-[11px] font-bold text-[#9E2A55]">{l.action}</td>
-                    <td className="px-4 py-2.5">{l.actor_name || l.actor_type}</td>
-                    <td className="px-4 py-2.5 text-[#4A3740]">{l.entity_type}</td>
-                    <td className="px-4 py-2.5 font-mono text-[10px] text-[#75616B]">{l.ip_address || "-"}</td>
-                    <td className="px-4 py-2.5 text-[#75616B]">{formatDateTime(l.created_at)}</td>
+                {logs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-[#75616B]">
+                      No audit logs recorded.
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  logs.map((l) => (
+                    <tr key={l.id}>
+                      <td className="px-4 py-2.5 font-mono text-[11px] font-bold text-[#9E2A55]">{l.action}</td>
+                      <td className="px-4 py-2.5">{l.actor_name || l.actor_type}</td>
+                      <td className="px-4 py-2.5 text-[#4A3740]">{l.entity_type}</td>
+                      <td className="px-4 py-2.5 font-mono text-[10px] text-[#75616B]">{l.ip_address || "-"}</td>
+                      <td className="px-4 py-2.5 text-[#75616B]">{formatDateTime(l.created_at)}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

@@ -41,6 +41,15 @@ export const supabaseDb = {
     if (error) throw new Error(error.message);
     return (data || []) as AuditLog[];
   },
+  async clearAuditLogs(): Promise<number> {
+    const sb = getSupabaseAdmin();
+    const { count, error } = await sb
+      .from("audit_logs")
+      .delete({ count: "exact" })
+      .not("id", "is", null);
+    if (error) throw new Error(error.message);
+    return count ?? 0;
+  },
 
   async checkLoginRateLimit(key: string): Promise<{ allowed: boolean; retryAfterSec: number }> {
     const sb = getSupabaseAdmin();

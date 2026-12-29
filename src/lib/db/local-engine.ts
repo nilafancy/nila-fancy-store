@@ -287,6 +287,13 @@ export const localDb = {
   async getAuditLogs(limit = 100): Promise<AuditLog[]> {
     return readState().audit_logs.slice(0, limit);
   },
+  async clearAuditLogs(): Promise<number> {
+    const state = readState();
+    const cleared = state.audit_logs.length;
+    state.audit_logs = [];
+    writeState(state);
+    return cleared;
+  },
 
   // ---------- Rate Limiting ----------
   async checkLoginRateLimit(key: string): Promise<{ allowed: boolean; retryAfterSec: number }> {
