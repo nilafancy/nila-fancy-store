@@ -244,7 +244,31 @@ export const orderStatusUpdateSchema = z.object({
   order_status: z
     .enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"])
     .optional(),
-  payment_action: z.enum(["approve", "reject"]).optional(),
+  payment_action: z.enum(["approve", "reject", "reset_pending"]).optional(),
+  payment_status: z
+    .enum(["pending", "verification_pending", "paid", "failed", "rejected", "refunded", "partially_refunded"])
+    .optional(),
+  payment_method: z
+    .enum(["upi_qr", "cod", "pay_at_store", "cash", "upi", "split"])
+    .optional(),
+  transaction_ref: z.string().trim().max(120).optional().nullable(),
   rejection_reason: z.string().trim().max(300).optional().nullable(),
+  customer_name: z.string().trim().min(1).max(120).optional(),
+  customer_email: z.string().trim().email().optional().or(z.literal("")).nullable(),
+  customer_phone: z.string().trim().max(25).optional().nullable(),
+  shipping_address: z.string().trim().max(400).optional().nullable(),
+  shipping_city: z.string().trim().max(100).optional().nullable(),
+  shipping_state: z.string().trim().max(100).optional().nullable(),
+  shipping_pincode: z.string().trim().max(12).optional().nullable(),
   notes: z.string().trim().max(500).optional().nullable(),
+});
+
+export const bulkOrderActionSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1, "Select at least one order").max(100),
+  action: z.enum(["update_status", "approve_payment", "reject_payment", "delete"]),
+  order_status: z
+    .enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"])
+    .optional(),
+  restock_items: z.boolean().default(true),
+  rejection_reason: z.string().trim().max(300).optional().nullable(),
 });

@@ -835,8 +835,18 @@ export const supabaseDb = {
     id: string,
     params: {
       order_status?: OrderStatus;
-      payment_action?: "approve" | "reject";
+      payment_action?: "approve" | "reject" | "reset_pending";
+      payment_status?: Order["payment_status"];
+      payment_method?: Order["payment_method"];
+      transaction_ref?: string | null;
       rejection_reason?: string | null;
+      customer_name?: string;
+      customer_email?: string | null;
+      customer_phone?: string | null;
+      shipping_address?: string | null;
+      shipping_city?: string | null;
+      shipping_state?: string | null;
+      shipping_pincode?: string | null;
       notes?: string | null;
       adminId?: string | null;
     }
@@ -846,25 +856,60 @@ export const supabaseDb = {
     if (!order) return null;
     const now = new Date().toISOString();
     const orderPatch: Partial<Order> = {};
+    const paymentPatch: Partial<Payment> = {};
 
     if (params.payment_action === "approve") {
-      await sb
-        .from("payments")
-        .update({ status: "approved", verified_by: params.adminId || null, verified_at: now, rejection_reason: null })
-        .eq("order_id", id);
+      paymentPatch.status = "approved";
+      paymentPatch.verified_by = params.adminId || null;
+      paymentPatch.verified_at = now;
+      paymentPatch.rejection_reason = null;
       orderPatch.payment_status = "paid";
       if (order.order_status === "pending") orderPatch.order_status = "confirmed";
     } else if (params.payment_action === "reject") {
-      await sb
-        .from("payments")
-        .update({
-          status: "rejected",
-          verified_by: params.adminId || null,
-          verified_at: now,
-          rejection_reason: params.rejection_reason || "Rejected by admin",
-        })
-        .eq("order_id", id);
+      paymentPatch.status = "rejected";
+      paymentPatch.verified_by = params.adminId || null;
+      paymentPatch.verified_at = now;
+      paymentPatch.rejection_reason = params.rejection_reason || "Rejected by admin";
       orderPatch.payment_status = "rejected";
+    } else if (params.payment_action === "reset_pending") {
+      paymentPatch.status = order.payment_method === "upi_qr" ? "verification_pending" : "pending";
+      paymentPatch.verified_by = null;
+      paymentPatch.verified_at = null;
+      paymentPatch.rejection_reason = null;
+      orderPatch.payment_status = order.payment_method === "upi_qr" ? "verification_pending" : "pending";
+    }
+
+    if (params.payment_status !== undefined) {
+      orderPatch.payment_status = params.payment_status;
+      if (params.payment_status === "paid") {
+        paymentPatch.status = "approved";
+        paymentPatch.verified_by = params.adminId || null;
+        paymentPatch.verified_at = now;
+        paymentPatch.rejection_reason = null;
+      } else if (params.payment_status === "rejected" || params.payment_status === "failed") {
+        paymentPatch.status = "rejected";
+        paymentPatch.verified_by = params.adminId || null;
+        paymentPatch.verified_at = now;
+      } else if (params.payment_status === "refunded" || params.payment_status === "partially_refunded") {
+        paymentPatch.status = "refunded";
+      } else if (params.payment_status === "verification_pending") {
+        paymentPatch.status = "verification_pending";
+        paymentPatch.rejection_reason = null;
+      } else if (params.payment_status === "pending") {
+        paymentPatch.status = "pending";
+        paymentPatch.rejection_reason = null;
+      }
+    }
+
+    if (params.payment_method !== undefined) {
+      orderPatch.payment_method = params.payment_method;
+      paymentPatch.method = params.payment_method;
+    }
+    if (params.transaction_ref !== undefined) {
+      paymentPatch.transaction_ref = params.transaction_ref || null;
+    }
+    if (params.rejection_reason !== undefined && params.payment_action !== "approve") {
+      paymentPatch.rejection_reason = params.rejection_reason || null;
     }
 
     if (params.order_status) {
@@ -884,17 +929,78 @@ export const supabaseDb = {
           });
         }
       }
-      if (params.order_status === "delivered" && order.payment_method === "cod") {
+      if (params.order_status === "delivered" && order.payment_method === "cod" && !params.payment_status) {
         orderPatch.payment_status = "paid";
-        await sb.from("payments").update({ status: "approved", verified_at: now }).eq("order_id", id);
+        paymentPatch.status = "approved";
+        paymentPatch.verified_at = now;
       }
     }
 
-    if (params.notes !== undefined) orderPatch.notes = params.notes;
+    if (params.customer_name !== undefined) orderPatch.customer_name = params.customer_name;
+    if (params.customer_email !== undefined) orderPatch.customer_email = params.customer_email || null;
+    if (params.customer_phone !== undefined) orderPatch.customer_phone = params.customer_phone || null;
+    if (params.shipping_address !== undefined) orderPatch.shipping_address = params.shipping_address || null;
+    if (params.shipping_city !== undefined) orderPatch.shipping_city = params.shipping_city || null;
+    if (params.shipping_state !== undefined) orderPatch.shipping_state = params.shipping_state || null;
+    if (params.shipping_pincode !== undefined) orderPatch.shipping_pincode = params.shipping_pincode || null;
+    if (params.notes !== undefined) orderPatch.notes = params.notes || null;
+
+    if (Object.keys(paymentPatch).length) {
+      if (order.payment) {
+        await sb.from("payments").update(paymentPatch).eq("order_id", id);
+      } else {
+        await sb.from("payments").insert({
+          order_id: id,
+          method: orderPatch.payment_method || order.payment_method,
+          amount_paise: order.total_paise,
+          status: paymentPatch.status || "pending",
+          transaction_ref: paymentPatch.transaction_ref || null,
+          rejection_reason: paymentPatch.rejection_reason || null,
+          verified_by: paymentPatch.verified_by || null,
+          verified_at: paymentPatch.verified_at || null,
+        });
+      }
+    }
     if (Object.keys(orderPatch).length) {
       await sb.from("orders").update(orderPatch).eq("id", id);
     }
     return this.getOrderById(id);
+  },
+
+  async deleteOrder(
+    id: string,
+    opts?: { restockItems?: boolean; adminId?: string | null }
+  ): Promise<{ deleted: boolean; orderNumber?: string }> {
+    const sb = getSupabaseAdmin();
+    const order = await this.getOrderById(id);
+    if (!order) return { deleted: false };
+
+    // Restock items if requested and order wasn't already cancelled or returned
+    if (opts?.restockItems && order.order_status !== "cancelled" && order.order_status !== "returned") {
+      for (const item of order.items || []) {
+        if (!item.product_id) continue;
+        try {
+          await sb.rpc("adjust_stock_atomic", {
+            p_product_id: item.product_id,
+            p_variant_id: item.variant_id || null,
+            p_delta: item.quantity,
+            p_movement_type: "cancellation",
+            p_reason: `Restocked after order deletion (${order.order_number})`,
+            p_reference_type: "order_delete",
+            p_reference_id: order.order_number,
+            p_admin_id: opts.adminId || null,
+          });
+        } catch (err) {
+          console.error("Restock warning on deleteOrder:", err);
+        }
+      }
+    }
+
+    // Remove dependent returns (ON DELETE RESTRICT) before deleting order (items/payments/invoices cascade)
+    await sb.from("returns").delete().eq("order_id", id);
+    const { error } = await sb.from("orders").delete().eq("id", id);
+    if (error) throw new Error(error.message);
+    return { deleted: true, orderNumber: order.order_number };
   },
 
   async listReturns(): Promise<ReturnRecord[]> {

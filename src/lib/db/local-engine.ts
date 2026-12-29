@@ -1227,8 +1227,18 @@ export const localDb = {
     id: string,
     params: {
       order_status?: OrderStatus;
-      payment_action?: "approve" | "reject";
+      payment_action?: "approve" | "reject" | "reset_pending";
+      payment_status?: Order["payment_status"];
+      payment_method?: Order["payment_method"];
+      transaction_ref?: string | null;
       rejection_reason?: string | null;
+      customer_name?: string;
+      customer_email?: string | null;
+      customer_phone?: string | null;
+      shipping_address?: string | null;
+      shipping_city?: string | null;
+      shipping_state?: string | null;
+      shipping_pincode?: string | null;
       notes?: string | null;
       adminId?: string | null;
     }
@@ -1254,12 +1264,59 @@ export const localDb = {
       payment.rejection_reason = params.rejection_reason || "Payment could not be verified";
       payment.updated_at = now;
       order.payment_status = "rejected";
+    } else if (params.payment_action === "reset_pending" && payment) {
+      payment.status = order.payment_method === "upi_qr" ? "verification_pending" : "pending";
+      payment.verified_by = null;
+      payment.verified_at = null;
+      payment.rejection_reason = null;
+      payment.updated_at = now;
+      order.payment_status = order.payment_method === "upi_qr" ? "verification_pending" : "pending";
+    }
+
+    if (params.payment_status !== undefined) {
+      order.payment_status = params.payment_status;
+      if (payment) {
+        if (params.payment_status === "paid") {
+          payment.status = "approved";
+          payment.verified_by = params.adminId ?? null;
+          payment.verified_at = now;
+          payment.rejection_reason = null;
+        } else if (params.payment_status === "rejected" || params.payment_status === "failed") {
+          payment.status = "rejected";
+          payment.verified_by = params.adminId ?? null;
+          payment.verified_at = now;
+        } else if (params.payment_status === "refunded" || params.payment_status === "partially_refunded") {
+          payment.status = "refunded";
+        } else if (params.payment_status === "verification_pending") {
+          payment.status = "verification_pending";
+          payment.rejection_reason = null;
+        } else if (params.payment_status === "pending") {
+          payment.status = "pending";
+          payment.rejection_reason = null;
+        }
+        payment.updated_at = now;
+      }
+    }
+
+    if (params.payment_method !== undefined) {
+      order.payment_method = params.payment_method;
+      if (payment) {
+        payment.method = params.payment_method;
+        payment.updated_at = now;
+      }
+    }
+    if (params.transaction_ref !== undefined && payment) {
+      payment.transaction_ref = params.transaction_ref || null;
+      payment.updated_at = now;
+    }
+    if (params.rejection_reason !== undefined && params.payment_action !== "approve" && payment) {
+      payment.rejection_reason = params.rejection_reason || null;
+      payment.updated_at = now;
     }
 
     if (params.order_status) {
       const prevStatus = order.order_status;
       order.order_status = params.order_status;
-      // Restock on cancellation if not already cancelled/returned
       if (
         params.order_status === "cancelled" &&
         prevStatus !== "cancelled" &&
@@ -1289,7 +1346,7 @@ export const localDb = {
           });
         }
       }
-      if (params.order_status === "delivered" && order.payment_method === "cod") {
+      if (params.order_status === "delivered" && order.payment_method === "cod" && !params.payment_status) {
         order.payment_status = "paid";
         if (payment) {
           payment.status = "approved";
@@ -1299,10 +1356,63 @@ export const localDb = {
       }
     }
 
-    if (params.notes !== undefined) order.notes = params.notes;
+    if (params.customer_name !== undefined) order.customer_name = params.customer_name;
+    if (params.customer_email !== undefined) order.customer_email = params.customer_email || null;
+    if (params.customer_phone !== undefined) order.customer_phone = params.customer_phone || null;
+    if (params.shipping_address !== undefined) order.shipping_address = params.shipping_address || null;
+    if (params.shipping_city !== undefined) order.shipping_city = params.shipping_city || null;
+    if (params.shipping_state !== undefined) order.shipping_state = params.shipping_state || null;
+    if (params.shipping_pincode !== undefined) order.shipping_pincode = params.shipping_pincode || null;
+    if (params.notes !== undefined) order.notes = params.notes || null;
     order.updated_at = now;
     writeState(state);
     return hydrateOrder(state, order);
+  },
+
+  async deleteOrder(
+    id: string,
+    opts?: { restockItems?: boolean; adminId?: string | null }
+  ): Promise<{ deleted: boolean; orderNumber?: string }> {
+    const state = readState();
+    const order = state.orders.find((x) => x.id === id);
+    if (!order) return { deleted: false };
+    const now = new Date().toISOString();
+
+    if (opts?.restockItems && order.order_status !== "cancelled" && order.order_status !== "returned") {
+      const items = state.order_items.filter((i) => i.order_id === id);
+      for (const item of items) {
+        if (!item.product_id) continue;
+        const p = state.products.find((x) => x.id === item.product_id);
+        if (!p) continue;
+        const prev = p.stock_qty;
+        p.stock_qty = prev + item.quantity;
+        p.updated_at = now;
+        state.inventory_movements.unshift({
+          id: crypto.randomUUID(),
+          product_id: p.id,
+          variant_id: item.variant_id,
+          movement_type: "cancellation",
+          quantity_delta: item.quantity,
+          previous_qty: prev,
+          new_qty: p.stock_qty,
+          reference_type: "order_delete",
+          reference_id: order.order_number,
+          reason: `Restocked after order deletion (${order.order_number})`,
+          created_by: opts.adminId ?? null,
+          created_at: now,
+        });
+      }
+    }
+
+    const retIds = new Set(state.returns.filter((r) => r.order_id === id).map((r) => r.id));
+    state.return_items = state.return_items.filter((ri) => !retIds.has(ri.return_id));
+    state.returns = state.returns.filter((r) => r.order_id !== id);
+    state.order_items = state.order_items.filter((i) => i.order_id !== id);
+    state.payments = state.payments.filter((p) => p.order_id !== id);
+    state.invoices = state.invoices.filter((inv) => inv.order_id !== id);
+    state.orders = state.orders.filter((o) => o.id !== id);
+    writeState(state);
+    return { deleted: true, orderNumber: order.order_number };
   },
 
   // ---------- Returns ----------

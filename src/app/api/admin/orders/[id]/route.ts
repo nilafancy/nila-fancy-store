@@ -34,7 +34,11 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
       actor_name: auth.session.username || auth.session.name,
       action: parsed.data.payment_action
         ? `PAYMENT_${parsed.data.payment_action.toUpperCase()}`
-        : "ORDER_STATUS_UPDATED",
+        : parsed.data.customer_name || parsed.data.shipping_address !== undefined
+          ? "ORDER_DETAILS_UPDATED"
+          : parsed.data.payment_status || parsed.data.payment_method || parsed.data.transaction_ref !== undefined
+            ? "PAYMENT_UPDATED"
+            : "ORDER_STATUS_UPDATED",
       entity_type: "orders",
       entity_id: id,
       details: { order_number: order.order_number, ...parsed.data },
@@ -44,6 +48,40 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to update order" },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const auth = await requireAdmin(["super_admin", "manager"]);
+  if (auth.error) return auth.error;
+  try {
+    const { id } = await ctx.params;
+    const { searchParams } = new URL(req.url);
+    const restockItems = searchParams.get("restock") !== "false";
+
+    const result = await db.deleteOrder(id, {
+      restockItems,
+      adminId: auth.session.sub,
+    });
+    if (!result.deleted) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+    await db.logAudit({
+      actor_type: "admin",
+      actor_id: auth.session.sub,
+      actor_name: auth.session.username || auth.session.name,
+      action: "ORDER_DELETED",
+      entity_type: "orders",
+      entity_id: id,
+      details: { order_number: result.orderNumber, restockItems },
+      ip_address: getClientIp(req),
+    });
+    return NextResponse.json({ deleted: true, order_number: result.orderNumber });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete order" },
       { status: 400 }
     );
   }
