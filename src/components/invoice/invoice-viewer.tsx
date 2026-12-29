@@ -243,7 +243,6 @@ export function InvoiceViewer({
 
           <div className={`mt-5 border-t pt-3 text-center text-[10px] text-[#75616B] ${format === "a4" ? "border-[#E4E7EB]" : "border-dashed border-[#A9B2BC]"}`}>
             <p className="font-semibold text-[#24181E]">Thank you for shopping with {settings.store_name}!</p>
-            <p className="mt-0.5">Goods once sold may be exchanged within 7 days with original bill.</p>
           </div>
         </div>
       </div>
