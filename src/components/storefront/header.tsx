@@ -69,10 +69,18 @@ export function StoreHeader({
 
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <img
-              src={settings.logo_url || "/logo.svg"}
+              src={settings.logo_url || "/images/nila-logo.png"}
               alt={settings.store_name}
-              className="h-10 w-auto sm:h-11"
+              className="h-11 w-11 rounded-full object-contain shadow-sm ring-1 ring-[#F0B4CA]/60 sm:h-12 sm:w-12"
             />
+            <div className="hidden flex-col leading-none sm:flex">
+              <span className="font-display text-lg font-bold tracking-[0.06em] text-[#9E2A55]">
+                {settings.store_name}
+              </span>
+              <span className="mt-0.5 text-[10px] font-medium tracking-[0.16em] text-[#75616B]">
+                {settings.tagline || "Shop • Shine • Smile"}
+              </span>
+            </div>
           </Link>
         </div>
 

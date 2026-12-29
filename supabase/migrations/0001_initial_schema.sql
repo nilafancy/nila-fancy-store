@@ -302,8 +302,8 @@ CREATE INDEX IF NOT EXISTS idx_inventory_movements_created ON inventory_movement
 CREATE TABLE IF NOT EXISTS store_settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   store_name TEXT NOT NULL DEFAULT 'NILA FANCY STORE',
-  tagline TEXT NOT NULL DEFAULT 'Curated Elegance in Pink & Silver',
-  logo_url TEXT DEFAULT '/logo.svg',
+  tagline TEXT NOT NULL DEFAULT 'Shop • Shine • Smile',
+  logo_url TEXT DEFAULT '/images/nila-logo.png',
   logo_public_id TEXT,
   phone TEXT DEFAULT '+91 98765 43210',
   whatsapp_number TEXT DEFAULT '919876543210',

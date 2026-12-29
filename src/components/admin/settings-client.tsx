@@ -144,7 +144,11 @@ export function SettingsAdminClient() {
       {tab === "store" && (
         <div className="space-y-5 rounded-2xl border border-[#E4E7EB] bg-white p-6">
           <div className="flex flex-wrap items-center gap-4 border-b border-[#E4E7EB] pb-4">
-            <img src={settings.logo_url || "/logo.svg"} alt="Store logo" className="h-12 w-auto rounded-lg border border-[#E4E7EB] p-1" />
+            <img
+              src={settings.logo_url || "/images/nila-logo.png"}
+              alt="Store logo"
+              className="h-16 w-16 rounded-full border border-[#F0B4CA]/60 object-contain p-0.5 shadow-sm"
+            />
             <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#CFD5DC] px-4 text-xs font-semibold hover:border-[#D94B7F]">
               {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
               Upload Custom Logo

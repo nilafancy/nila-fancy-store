@@ -56,8 +56,16 @@ export function AdminShell({
   const navContent = (
     <div className="flex h-full flex-col bg-white border-r border-[#E4E7EB]">
       <div className="flex h-16 items-center justify-between border-b border-[#F0B4CA]/40 px-5">
-        <Link href="/admin" className="flex items-center gap-2.5">
-          <img src="/logo.svg" alt={storeName} className="h-8 w-auto" />
+        <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/images/nila-logo.png"
+            alt={storeName}
+            className="h-10 w-10 shrink-0 rounded-full object-contain ring-1 ring-[#F0B4CA]/60"
+          />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-xs font-bold tracking-wider text-[#9E2A55]">{storeName}</p>
+            <p className="text-[9px] font-medium tracking-[0.14em] text-[#75616B]">ADMIN &amp; POS</p>
+          </div>
         </Link>
         <button
           type="button"

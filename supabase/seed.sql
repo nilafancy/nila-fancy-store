@@ -13,8 +13,8 @@ INSERT INTO store_settings (
 ) VALUES (
   1,
   'NILA FANCY STORE',
-  'Timeless Pink, Pearl & Silver Elegance',
-  '/logo.svg',
+  'Shop • Shine • Smile',
+  '/images/nila-logo.png',
   '+91 98765 43210',
   '919876543210',
   'hello@nilafancystore.in',

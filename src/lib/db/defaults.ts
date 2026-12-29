@@ -9,8 +9,8 @@ import type {
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   id: 1,
   store_name: "NILA FANCY STORE",
-  tagline: "Timeless Pink, Pearl & Silver Elegance",
-  logo_url: "/logo.svg",
+  tagline: "Shop • Shine • Smile",
+  logo_url: "/images/nila-logo.png",
   logo_public_id: null,
   phone: "+91 98765 43210",
   whatsapp_number: "919876543210",

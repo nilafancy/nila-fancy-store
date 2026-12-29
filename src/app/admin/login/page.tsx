@@ -41,7 +41,11 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#FFF8FA] via-[#FCEEF3] to-[#F1F3F5] px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-[#F0B4CA]/60 bg-white p-8 shadow-[0_24px_60px_-24px_rgba(158,42,85,0.22)]">
         <div className="mb-6 flex flex-col items-center text-center">
-          <img src="/logo.svg" alt="NILA FANCY STORE" className="h-12 w-auto" />
+          <img
+            src="/images/nila-logo.png"
+            alt="NILA FANCY STORE"
+            className="h-28 w-28 rounded-full object-contain shadow-md ring-2 ring-[#F0B4CA]/70"
+          />
           <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#F0B4CA] bg-[#FCEEF3] px-3 py-1 text-[11px] font-semibold text-[#9E2A55]">
             <ShieldCheck className="h-3.5 w-3.5" />
             Protected Admin &amp; POS Portal

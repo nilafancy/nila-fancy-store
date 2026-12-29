@@ -17,11 +17,21 @@ export function StoreFooter({
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">
-            <img
-              src={settings.logo_url || "/logo.svg"}
-              alt={settings.store_name}
-              className="h-11 w-auto"
-            />
+            <div className="flex items-center gap-3">
+              <img
+                src={settings.logo_url || "/images/nila-logo.png"}
+                alt={settings.store_name}
+                className="h-16 w-16 rounded-full object-contain shadow-sm ring-1 ring-[#F0B4CA]/70"
+              />
+              <div>
+                <p className="font-display text-xl font-bold leading-tight text-[#9E2A55]">
+                  {settings.store_name}
+                </p>
+                <p className="text-[11px] font-medium tracking-wider text-[#75616B]">
+                  {settings.tagline || "Shop • Shine • Smile"}
+                </p>
+              </div>
+            </div>
             <p className="text-sm leading-relaxed text-[#75616B]">
               {content.footer?.description ||
                 "Your destination for curated hair accessories, cosmetics, silver jewellery, evening bags, kids fancy sets, and keepsake gifts."}
