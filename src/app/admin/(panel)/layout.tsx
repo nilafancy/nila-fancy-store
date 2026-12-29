@@ -11,9 +11,19 @@ export default async function AdminPanelLayout({ children }: { children: React.R
   if (!session) {
     redirect("/admin/login");
   }
+  const account = await db.findAdminById(session.sub);
+  if (!account || !account.is_active) {
+    redirect("/admin/login");
+  }
+  const syncedSession = {
+    ...session,
+    adminRole: account.role,
+    username: account.username,
+    name: account.full_name,
+  };
   const settings = await db.getStoreSettings();
   return (
-    <AdminShell session={session} storeName={settings.store_name}>
+    <AdminShell session={syncedSession} storeName={settings.store_name}>
       {children}
     </AdminShell>
   );

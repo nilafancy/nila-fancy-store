@@ -124,6 +124,15 @@ export const supabaseDb = {
     if (error) throw new Error(error.message);
     return created as AdminProfile;
   },
+  async deleteAdmin(id: string): Promise<boolean> {
+    const { data, error } = await getSupabaseAdmin()
+      .from("admin_profiles")
+      .delete()
+      .eq("id", id)
+      .select("id");
+    if (error) throw new Error(error.message);
+    return (data || []).length > 0;
+  },
 
   async findCustomerByEmail(email: string): Promise<Customer | null> {
     const { data } = await getSupabaseAdmin()

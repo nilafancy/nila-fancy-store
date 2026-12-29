@@ -1,34 +1,55 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { KeyRound, Loader2, Save, Shield, Upload, FileText } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { KeyRound, Loader2, Save, Shield, Trash2, Upload, Users, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { paiseToRupees, rupeesToPaise } from "@/lib/money";
 import { formatDateTime } from "@/lib/utils";
-import type { AuditLog, StoreSettings } from "@/lib/types";
+import type { AdminProfile, AuditLog, StoreSettings } from "@/lib/types";
+
+type StaffSummary = Omit<AdminProfile, "password_hash">;
 
 export function SettingsAdminClient() {
   const [tab, setTab] = useState<"store" | "payments" | "security" | "audit">("store");
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [users, setUsers] = useState<StaffSummary[]>([]);
+  const [currentAdminId, setCurrentAdminId] = useState<string>("");
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
   const [credForm, setCredForm] = useState({ currentPassword: "", newUsername: "", newPassword: "", fullName: "" });
   const [staffForm, setStaffForm] = useState({ username: "", password: "", full_name: "", role: "cashier" });
 
+  const loadUsers = useCallback(async () => {
+    const res = await fetch("/api/admin/users");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.users)) setUsers(data.users);
+  }, []);
+
+  const loadAuditLogs = useCallback(async () => {
+    const res = await fetch("/api/admin/audit-logs");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.logs)) setLogs(data.logs);
+  }, []);
+
   useEffect(() => {
     fetch("/api/admin/settings")
       .then((r) => r.json())
       .then((d) => setSettings(d.settings));
-    fetch("/api/admin/audit-logs")
+    fetch("/api/auth/admin/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.logs) setLogs(d.logs);
+        if (d?.admin?.id) setCurrentAdminId(d.admin.id);
       });
-  }, []);
+    loadAuditLogs();
+    loadUsers();
+  }, [loadAuditLogs, loadUsers]);
 
   const saveSettings = async () => {
     if (!settings) return;
@@ -109,6 +130,34 @@ export function SettingsAdminClient() {
     }
     toast.success(`Staff account "${data.user.username}" created!`);
     setStaffForm({ username: "", password: "", full_name: "", role: "cashier" });
+    await loadUsers();
+  };
+
+  const handleRemoveStaff = async (user: StaffSummary) => {
+    if (
+      !confirm(
+        `Remove account "${user.full_name}" (@${user.username})? They will immediately lose access to the POS and admin panel.`
+      )
+    ) {
+      return;
+    }
+    setRemovingId(user.id);
+    try {
+      const res = await fetch(`/api/admin/users/${encodeURIComponent(user.id)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not remove staff account");
+        return;
+      }
+      toast.success(`Removed account "${user.username}".`);
+      await Promise.all([loadUsers(), loadAuditLogs()]);
+    } catch {
+      toast.error("Could not remove staff account");
+    } finally {
+      setRemovingId(null);
+    }
   };
 
   if (!settings) return <div className="py-12 text-center text-sm text-[#75616B]">Loading settings...</div>;
@@ -239,36 +288,142 @@ export function SettingsAdminClient() {
       )}
 
       {tab === "security" && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={handleUpdateCredentials} className="space-y-4 rounded-2xl border border-[#E4E7EB] bg-white p-6">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[#24181E]">
-              <KeyRound className="h-4 w-4 text-[#D94B7F]" /> Change Admin Username / Password
-            </h2>
-            <div><Label>Current Password *</Label><Input required type="password" value={credForm.currentPassword} onChange={(e) => setCredForm({ ...credForm, currentPassword: e.target.value })} /></div>
-            <div><Label>New Username (optional)</Label><Input value={credForm.newUsername} onChange={(e) => setCredForm({ ...credForm, newUsername: e.target.value })} /></div>
-            <div><Label>New Password (optional)</Label><Input type="password" value={credForm.newPassword} onChange={(e) => setCredForm({ ...credForm, newPassword: e.target.value })} /></div>
-            <div><Label>Display Name (optional)</Label><Input value={credForm.fullName} onChange={(e) => setCredForm({ ...credForm, fullName: e.target.value })} /></div>
-            <Button type="submit">Update Credentials</Button>
-          </form>
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form onSubmit={handleUpdateCredentials} className="space-y-4 rounded-2xl border border-[#E4E7EB] bg-white p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#24181E]">
+                <KeyRound className="h-4 w-4 text-[#D94B7F]" /> Change Admin Username / Password
+              </h2>
+              <div><Label>Current Password *</Label><Input required type="password" value={credForm.currentPassword} onChange={(e) => setCredForm({ ...credForm, currentPassword: e.target.value })} /></div>
+              <div><Label>New Username (optional)</Label><Input value={credForm.newUsername} onChange={(e) => setCredForm({ ...credForm, newUsername: e.target.value })} /></div>
+              <div><Label>New Password (optional)</Label><Input type="password" value={credForm.newPassword} onChange={(e) => setCredForm({ ...credForm, newPassword: e.target.value })} /></div>
+              <div><Label>Display Name (optional)</Label><Input value={credForm.fullName} onChange={(e) => setCredForm({ ...credForm, fullName: e.target.value })} /></div>
+              <Button type="submit">Update Credentials</Button>
+            </form>
 
-          <form onSubmit={handleCreateStaff} className="space-y-4 rounded-2xl border border-[#E4E7EB] bg-white p-6">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[#24181E]">
-              <Shield className="h-4 w-4 text-[#D94B7F]" /> Add Staff / Cashier Account (RBAC)
-            </h2>
-            <div><Label>Full Name *</Label><Input required value={staffForm.full_name} onChange={(e) => setStaffForm({ ...staffForm, full_name: e.target.value })} /></div>
-            <div><Label>Username *</Label><Input required value={staffForm.username} onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value })} /></div>
-            <div><Label>Password *</Label><Input required type="password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} /></div>
-            <div>
-              <Label>Role</Label>
-              <Select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })}>
-                <option value="cashier">Cashier (POS &amp; Stock View Only)</option>
-                <option value="staff">Staff (POS &amp; Stock View Only)</option>
-                <option value="manager">Manager (POS &amp; Stock View Only)</option>
-                <option value="super_admin">Admin (Full Control &amp; Price Editing)</option>
-              </Select>
+            <form onSubmit={handleCreateStaff} className="space-y-4 rounded-2xl border border-[#E4E7EB] bg-white p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#24181E]">
+                <Shield className="h-4 w-4 text-[#D94B7F]" /> Add Staff / Cashier Account (RBAC)
+              </h2>
+              <div><Label>Full Name *</Label><Input required value={staffForm.full_name} onChange={(e) => setStaffForm({ ...staffForm, full_name: e.target.value })} /></div>
+              <div><Label>Username *</Label><Input required value={staffForm.username} onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value })} /></div>
+              <div><Label>Password *</Label><Input required type="password" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} /></div>
+              <div>
+                <Label>Role</Label>
+                <Select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })}>
+                  <option value="cashier">Cashier (POS &amp; Stock View Only)</option>
+                  <option value="staff">Staff (POS &amp; Stock View Only)</option>
+                  <option value="manager">Manager (POS &amp; Stock View Only)</option>
+                  <option value="super_admin">Admin (Full Control &amp; Price Editing)</option>
+                </Select>
+              </div>
+              <Button type="submit" variant="blush">Create Staff Account</Button>
+            </form>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-[#E4E7EB] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7EB] bg-[#FFF8FA] px-5 py-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#24181E]">
+                <Users className="h-4 w-4 text-[#D94B7F]" /> Staff &amp; Admin Accounts ({users.length})
+              </div>
+              <span className="text-[11px] text-[#75616B]">
+                Only Super Admin can add or remove accounts. Past orders &amp; invoices are preserved when staff are removed.
+              </span>
             </div>
-            <Button type="submit" variant="blush">Create Staff Account</Button>
-          </form>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#E4E7EB] text-[10px] uppercase tracking-wider text-[#75616B]">
+                  <tr>
+                    <th className="px-4 py-2.5">Name</th>
+                    <th className="px-4 py-2.5">Username</th>
+                    <th className="px-4 py-2.5">Role &amp; Access</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5">Last Login</th>
+                    <th className="px-4 py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F3F5]">
+                  {users.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-6 text-center text-[#75616B]">
+                        No staff or admin accounts found.
+                      </td>
+                    </tr>
+                  ) : (
+                    users.map((u) => {
+                      const isSelf = u.id === currentAdminId;
+                      const isSuperAdmin = u.role === "super_admin";
+                      const activeSuperAdminCount = users.filter(
+                        (a) => a.role === "super_admin" && a.is_active
+                      ).length;
+                      const isLastSuperAdmin = isSuperAdmin && u.is_active && activeSuperAdminCount <= 1;
+                      return (
+                        <tr key={u.id} className="hover:bg-[#FFF8FA]/50">
+                          <td className="px-4 py-3 font-semibold text-[#24181E]">
+                            {u.full_name}
+                            {isSelf && (
+                              <span className="ml-2 rounded-full bg-[#FDE4EE] px-2 py-0.5 text-[10px] font-bold text-[#9E2A55]">
+                                You
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[11px] text-[#4A3740]">{u.username}</td>
+                          <td className="px-4 py-3">
+                            {isSuperAdmin ? (
+                              <span className="inline-flex rounded-full bg-[#FDE4EE] px-2.5 py-0.5 text-[10px] font-bold text-[#9E2A55]">
+                                Admin · Full Control
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full bg-[#F1F3F5] px-2.5 py-0.5 text-[10px] font-semibold capitalize text-[#4A3740]">
+                                {u.role} · POS &amp; Stock View
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                u.is_active
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-red-50 text-red-700"
+                              }`}
+                            >
+                              {u.is_active ? "Active" : "Inactive"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-[#75616B]">
+                            {u.last_login_at ? formatDateTime(u.last_login_at) : "Never"}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {isSelf ? (
+                              <span className="text-[11px] font-medium text-[#9A8790]">Current</span>
+                            ) : isLastSuperAdmin ? (
+                              <span className="text-[11px] font-medium text-[#9A8790]">Protected</span>
+                            ) : (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={removingId === u.id}
+                                onClick={() => handleRemoveStaff(u)}
+                                className="border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50"
+                              >
+                                {removingId === u.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                )}
+                                Remove
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 

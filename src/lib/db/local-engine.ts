@@ -378,6 +378,14 @@ export const localDb = {
     writeState(state);
     return admin;
   },
+  async deleteAdmin(id: string): Promise<boolean> {
+    const state = readState();
+    const idx = state.admin_profiles.findIndex((a) => a.id === id);
+    if (idx === -1) return false;
+    state.admin_profiles.splice(idx, 1);
+    writeState(state);
+    return true;
+  },
 
   // ---------- Customers ----------
   async findCustomerByEmail(email: string): Promise<Customer | null> {
