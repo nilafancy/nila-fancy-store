@@ -14,11 +14,16 @@ export async function GET(req: Request) {
     categorySlug: searchParams.get("category") || undefined,
     lowStock: searchParams.get("lowStock") === "true",
   });
-  return NextResponse.json({ products });
+  const isSuperAdmin = auth.session.adminRole === "super_admin";
+  return NextResponse.json({
+    products: isSuperAdmin
+      ? products
+      : products.map((p) => ({ ...p, purchase_price_paise: 0 })),
+  });
 }
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager", "staff"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const body = await req.json();

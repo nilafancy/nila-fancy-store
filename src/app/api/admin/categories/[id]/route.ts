@@ -14,7 +14,7 @@ const categoryUpdateSchema = z.object({
 });
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const { id } = await ctx.params;
   const body = await req.json();
@@ -28,7 +28,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const { id } = await ctx.params;
   const ok = await db.deleteCategory(id);

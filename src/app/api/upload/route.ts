@@ -25,12 +25,15 @@ export async function POST(req: Request) {
     const folderRaw = String(formData.get("folder") || "products");
     const folder = folderRaw.replace(/[^a-z0-9_-]/gi, "") || "products";
 
-    // Only allow public uploads for UPI payment screenshots; all other folders require admin.
+    // Only allow public uploads for UPI payment screenshots; all other folders require super_admin.
     const isPaymentScreenshot = folder === "payments";
     if (!isPaymentScreenshot) {
       const admin = await getAdminSession();
       if (!admin) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      if (admin.adminRole !== "super_admin") {
+        return NextResponse.json({ error: "Forbidden. Only Admin can upload store assets." }, { status: 403 });
       }
     }
 
@@ -94,6 +97,9 @@ export async function DELETE(req: Request) {
   const admin = await getAdminSession();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (admin.adminRole !== "super_admin") {
+    return NextResponse.json({ error: "Forbidden. Only Admin can delete store assets." }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   const publicId = typeof body.public_id === "string" ? body.public_id : "";

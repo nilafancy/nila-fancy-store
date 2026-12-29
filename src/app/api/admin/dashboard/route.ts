@@ -5,7 +5,7 @@ import { getDatabaseEngineName } from "@/lib/db";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 
 export async function GET(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const { searchParams } = new URL(req.url);
   const range = (searchParams.get("range") || "month") as DateRangePreset;

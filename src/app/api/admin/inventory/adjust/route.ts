@@ -5,7 +5,7 @@ import { getClientIp } from "@/lib/security";
 import { stockAdjustmentSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager", "staff"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const body = await req.json();

@@ -5,7 +5,7 @@ import { getClientIp } from "@/lib/security";
 import { posOrderSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager", "cashier"]);
+  const auth = await requireAdmin(["super_admin", "manager", "cashier", "staff"]);
   if (auth.error) return auth.error;
   try {
     const body = await req.json();
@@ -13,14 +13,15 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid POS bill" }, { status: 400 });
     }
+    const isSuperAdmin = auth.session.adminRole === "super_admin";
     const order = await db.createOrderAtomic({
       channel: "pos",
       customer_id: parsed.data.customer_id || null,
       customer_name: parsed.data.customer_name || "Walk-in Customer",
       customer_phone: parsed.data.customer_phone || null,
       customer_email: parsed.data.customer_email || null,
-      discount_paise: parsed.data.discount_paise,
-      override_gst_percent: parsed.data.override_gst_percent ?? null,
+      discount_paise: isSuperAdmin ? parsed.data.discount_paise : 0,
+      override_gst_percent: isSuperAdmin ? parsed.data.override_gst_percent ?? null : null,
       payment_method: parsed.data.payment_method,
       cash_received_paise: parsed.data.cash_received_paise ?? null,
       cash_amount_paise: parsed.data.cash_amount_paise ?? null,

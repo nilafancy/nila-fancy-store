@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/api-auth";
 import { createSignedUploadParams, isCloudinaryConfigured } from "@/lib/cloudinary";
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
 
   if (!isCloudinaryConfigured()) {

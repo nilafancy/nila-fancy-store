@@ -22,15 +22,15 @@ import { toast } from "sonner";
 import type { SessionPayload } from "@/lib/types";
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/pos", label: "Retail POS", icon: ScanBarcode },
-  { href: "/admin/orders", label: "Orders & Payments", icon: ShoppingBag },
-  { href: "/admin/products", label: "Products & Catalog", icon: Package },
-  { href: "/admin/inventory", label: "Inventory & Purchases", icon: Boxes },
-  { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/reports", label: "Reports & Export", icon: BarChart3 },
-  { href: "/admin/content", label: "Website CMS", icon: Palette },
-  { href: "/admin/settings", label: "Settings & Security", icon: Settings },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, adminOnly: true },
+  { href: "/admin/pos", label: "Retail POS", icon: ScanBarcode, adminOnly: false },
+  { href: "/admin/orders", label: "Orders & Payments", icon: ShoppingBag, adminOnly: true },
+  { href: "/admin/products", label: "Products & Catalog", icon: Package, adminOnly: true },
+  { href: "/admin/inventory", label: "Inventory & Purchases", staffLabel: "Stock Check", icon: Boxes, adminOnly: false },
+  { href: "/admin/customers", label: "Customers", icon: Users, adminOnly: true },
+  { href: "/admin/reports", label: "Reports & Export", icon: BarChart3, adminOnly: true },
+  { href: "/admin/content", label: "Website CMS", icon: Palette, adminOnly: true },
+  { href: "/admin/settings", label: "Settings & Security", icon: Settings, adminOnly: true },
 ];
 
 export function AdminShell({
@@ -45,6 +45,8 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isSuperAdmin = session.adminRole === "super_admin";
+  const visibleNav = NAV_ITEMS.filter((item) => isSuperAdmin || !item.adminOnly);
 
   const handleLogout = async () => {
     await fetch("/api/auth/admin/logout", { method: "POST" });
@@ -56,7 +58,7 @@ export function AdminShell({
   const navContent = (
     <div className="flex h-full flex-col bg-white border-r border-[#E4E7EB]">
       <div className="flex h-16 items-center justify-between border-b border-[#F0B4CA]/40 px-5">
-        <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+        <Link href={isSuperAdmin ? "/admin" : "/admin/pos"} className="flex items-center gap-2.5 min-w-0">
           <img
             src="/images/nila-logo.png"
             alt={storeName}
@@ -64,7 +66,9 @@ export function AdminShell({
           />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-xs font-bold tracking-wider text-[#9E2A55]">{storeName}</p>
-            <p className="text-[9px] font-medium tracking-[0.14em] text-[#75616B]">ADMIN &amp; POS</p>
+            <p className="text-[9px] font-medium tracking-[0.14em] text-[#75616B]">
+              {isSuperAdmin ? "ADMIN & POS" : "POS & STOCK"}
+            </p>
           </div>
         </Link>
         <button
@@ -77,8 +81,9 @@ export function AdminShell({
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {NAV_ITEMS.map(({ href, label, icon: Icon, exact }) => {
+        {visibleNav.map(({ href, label, staffLabel, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
+          const displayLabel = !isSuperAdmin && staffLabel ? staffLabel : label;
           return (
             <Link
               key={href}
@@ -91,7 +96,7 @@ export function AdminShell({
               }`}
             >
               <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#D94B7F]" : "text-[#9A8790]"}`} />
-              <span>{label}</span>
+              <span>{displayLabel}</span>
             </Link>
           );
         })}

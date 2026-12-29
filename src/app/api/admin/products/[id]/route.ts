@@ -10,11 +10,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   const product = await db.getProductById(id);
   if (!product) return NextResponse.json({ error: "Product not found" }, { status: 404 });
-  return NextResponse.json({ product });
+  const isSuperAdmin = auth.session.adminRole === "super_admin";
+  return NextResponse.json({
+    product: isSuperAdmin ? product : { ...product, purchase_price_paise: 0 },
+  });
 }
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAdmin(["super_admin", "manager", "staff"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const { id } = await ctx.params;
@@ -72,7 +75,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
 }
 
 export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const { id } = await ctx.params;
   const ok = await db.archiveProduct(id);

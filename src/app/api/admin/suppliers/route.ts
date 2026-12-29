@@ -4,14 +4,14 @@ import { db } from "@/lib/db";
 import { supplierSchema } from "@/lib/validation";
 
 export async function GET() {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const suppliers = await db.listSuppliers();
   return NextResponse.json({ suppliers });
 }
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const body = await req.json();
   const parsed = supplierSchema.safeParse(body);

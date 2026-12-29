@@ -28,7 +28,7 @@ export default function AdminLoginPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Invalid credentials");
       toast.success(`Welcome back, ${data.admin.full_name}!`);
-      router.push("/admin");
+      router.push(data.admin.role === "super_admin" ? "/admin" : "/admin/pos");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed");

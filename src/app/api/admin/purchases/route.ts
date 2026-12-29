@@ -5,14 +5,14 @@ import { purchaseSchema } from "@/lib/validation";
 import { getClientIp } from "@/lib/security";
 
 export async function GET() {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const purchases = await db.listPurchases();
   return NextResponse.json({ purchases });
 }
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const body = await req.json();

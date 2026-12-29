@@ -28,7 +28,13 @@ interface PosLine {
   unitPricePaise: number;
 }
 
-export function PosClient({ settings }: { settings: StoreSettings }) {
+export function PosClient({
+  settings,
+  canOverridePrice = false,
+}: {
+  settings: StoreSettings;
+  canOverridePrice?: boolean;
+}) {
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [history, setHistory] = useState<Order[]>([]);
@@ -412,32 +418,38 @@ export function PosClient({ settings }: { settings: StoreSettings }) {
               )}
             </div>
 
-            {/* Discounts & GST */}
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="pos-disc">Bill Discount (₹)</Label>
-                <Input
-                  id="pos-disc"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={discountRupees}
-                  onChange={(e) => setDiscountRupees(e.target.value)}
-                />
+            {/* Discounts & GST (Admin Only) */}
+            {canOverridePrice ? (
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="pos-disc">Bill Discount (₹)</Label>
+                  <Input
+                    id="pos-disc"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={discountRupees}
+                    onChange={(e) => setDiscountRupees(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="pos-gst">Override GST % (opt)</Label>
+                  <Input
+                    id="pos-gst"
+                    type="number"
+                    min="0"
+                    max="28"
+                    placeholder={`Default (${settings.default_gst_percent}%)`}
+                    value={overrideGst}
+                    onChange={(e) => setOverrideGst(e.target.value)}
+                  />
+                </div>
               </div>
-              <div>
-                <Label htmlFor="pos-gst">Override GST % (opt)</Label>
-                <Input
-                  id="pos-gst"
-                  type="number"
-                  min="0"
-                  max="28"
-                  placeholder={`Default (${settings.default_gst_percent}%)`}
-                  value={overrideGst}
-                  onChange={(e) => setOverrideGst(e.target.value)}
-                />
-              </div>
-            </div>
+            ) : (
+              <p className="mt-3 rounded-xl bg-[#F8F9FA] px-3 py-2 text-[11px] text-[#75616B]">
+                Product prices &amp; GST are locked. Only Admin can edit prices or apply discounts.
+              </p>
+            )}
 
             {/* Payment Mode */}
             <div className="mt-3">

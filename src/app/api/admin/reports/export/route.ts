@@ -7,7 +7,7 @@ import { paiseToRupees } from "@/lib/money";
 import { safeCsvCell, formatDateTime } from "@/lib/utils";
 
 export async function GET(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") || "sales";

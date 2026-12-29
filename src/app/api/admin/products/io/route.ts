@@ -6,7 +6,7 @@ import { paiseToRupees, rupeesToPaise } from "@/lib/money";
 import { safeCsvCell } from "@/lib/utils";
 
 export async function GET(req: Request) {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const { searchParams } = new URL(req.url);
   const format = searchParams.get("format") === "csv" ? "csv" : "xlsx";
@@ -90,7 +90,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const formData = await req.formData();

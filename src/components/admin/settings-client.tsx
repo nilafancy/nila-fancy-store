@@ -261,10 +261,10 @@ export function SettingsAdminClient() {
             <div>
               <Label>Role</Label>
               <Select value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })}>
-                <option value="cashier">Cashier (POS &amp; Orders)</option>
-                <option value="staff">Staff (Products &amp; Stock)</option>
-                <option value="manager">Manager (Operations &amp; Reports)</option>
-                <option value="super_admin">Super Admin (Full Access)</option>
+                <option value="cashier">Cashier (POS &amp; Stock View Only)</option>
+                <option value="staff">Staff (POS &amp; Stock View Only)</option>
+                <option value="manager">Manager (POS &amp; Stock View Only)</option>
+                <option value="super_admin">Admin (Full Control &amp; Price Editing)</option>
               </Select>
             </div>
             <Button type="submit" variant="blush">Create Staff Account</Button>

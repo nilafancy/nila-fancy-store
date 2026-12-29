@@ -4,14 +4,14 @@ import { db } from "@/lib/db";
 import { getClientIp } from "@/lib/security";
 
 export async function GET() {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const settings = await db.getStoreSettings();
   return NextResponse.json({ settings });
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const body = await req.json();

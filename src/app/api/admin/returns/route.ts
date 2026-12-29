@@ -5,14 +5,14 @@ import { returnSchema } from "@/lib/validation";
 import { getClientIp } from "@/lib/security";
 
 export async function GET() {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const returns = await db.listReturns();
   return NextResponse.json({ returns });
 }
 
 export async function POST(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager", "cashier"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   try {
     const body = await req.json();

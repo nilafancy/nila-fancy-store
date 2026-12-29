@@ -10,7 +10,7 @@ import { formatINR, paiseToRupees, rupeesToPaise } from "@/lib/money";
 import { formatDateTime } from "@/lib/utils";
 import type { InventoryMovement, Product, Purchase, Supplier } from "@/lib/types";
 
-export function InventoryClient() {
+export function InventoryClient({ canEdit = false }: { canEdit?: boolean }) {
   const [tab, setTab] = useState<"stock" | "movements" | "suppliers" | "purchases">("stock");
   const [products, setProducts] = useState<Product[]>([]);
   const [lowStock, setLowStock] = useState<Product[]>([]);
@@ -120,11 +120,25 @@ export function InventoryClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-[#24181E]">Inventory &amp; Purchases</h1>
-          <p className="text-xs text-[#75616B]">Negative-stock protected • Live stock value: <strong className="text-[#9E2A55]">{formatINR(totalValuePaise)}</strong> • Low stock: <strong>{lowStock.length}</strong></p>
+          <h1 className="font-display text-3xl font-semibold text-[#24181E]">
+            {canEdit ? "Inventory & Purchases" : "Stock Check (View Only)"}
+          </h1>
+          <p className="text-xs text-[#75616B]">
+            {canEdit ? (
+              <>
+                Negative-stock protected • Live stock value:{" "}
+                <strong className="text-[#9E2A55]">{formatINR(totalValuePaise)}</strong> • Low stock:{" "}
+                <strong>{lowStock.length}</strong>
+              </>
+            ) : (
+              <>
+                Live stock quantities • Low stock items: <strong>{lowStock.length}</strong> • Only Admin can adjust stock or change prices.
+              </>
+            )}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {(["stock", "movements", "suppliers", "purchases"] as const).map((t) => (
+          {(canEdit ? (["stock", "movements", "suppliers", "purchases"] as const) : (["stock", "movements"] as const)).map((t) => (
             <button
               key={t}
               type="button"
@@ -133,7 +147,7 @@ export function InventoryClient() {
                 tab === t ? "bg-[#D94B7F] text-white" : "border border-[#CFD5DC] bg-white text-[#4A3740]"
               }`}
             >
-              {t}
+              {t === "stock" && !canEdit ? "Current Stock" : t}
             </button>
           ))}
         </div>
@@ -147,37 +161,39 @@ export function InventoryClient() {
       )}
 
       {tab === "stock" && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <form onSubmit={handleAdjust} className="h-fit space-y-4 rounded-2xl border border-[#E4E7EB] bg-white p-5">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-[#24181E]">
-              <ArrowDownUp className="h-4 w-4 text-[#D94B7F]" /> Stock Adjustment
-            </h2>
-            <div>
-              <Label>Product</Label>
-              <Select value={adjForm.product_id} onChange={(e) => setAdjForm({ ...adjForm, product_id: e.target.value })}>
-                {products.map((p) => <option key={p.id} value={p.id}>{p.name} (Qty: {p.stock_qty})</option>)}
-              </Select>
-            </div>
-            <div>
-              <Label>Movement Type</Label>
-              <Select value={adjForm.movement_type} onChange={(e) => setAdjForm({ ...adjForm, movement_type: e.target.value as typeof adjForm.movement_type })}>
-                <option value="stock_in">Stock In (+)</option>
-                <option value="stock_out">Stock Out (-)</option>
-                <option value="adjustment">Set Exact Stock (=)</option>
-              </Select>
-            </div>
-            <div>
-              <Label>Quantity</Label>
-              <Input type="number" min="1" required value={adjForm.quantity} onChange={(e) => setAdjForm({ ...adjForm, quantity: e.target.value })} />
-            </div>
-            <div>
-              <Label>Reason *</Label>
-              <Input required value={adjForm.reason} onChange={(e) => setAdjForm({ ...adjForm, reason: e.target.value })} placeholder="e.g. Restock, damaged item, audit" />
-            </div>
-            <Button type="submit" className="w-full">Apply Stock Update</Button>
-          </form>
+        <div className={`grid gap-6 ${canEdit ? "lg:grid-cols-3" : "grid-cols-1"}`}>
+          {canEdit && (
+            <form onSubmit={handleAdjust} className="h-fit space-y-4 rounded-2xl border border-[#E4E7EB] bg-white p-5">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#24181E]">
+                <ArrowDownUp className="h-4 w-4 text-[#D94B7F]" /> Stock Adjustment
+              </h2>
+              <div>
+                <Label>Product</Label>
+                <Select value={adjForm.product_id} onChange={(e) => setAdjForm({ ...adjForm, product_id: e.target.value })}>
+                  {products.map((p) => <option key={p.id} value={p.id}>{p.name} (Qty: {p.stock_qty})</option>)}
+                </Select>
+              </div>
+              <div>
+                <Label>Movement Type</Label>
+                <Select value={adjForm.movement_type} onChange={(e) => setAdjForm({ ...adjForm, movement_type: e.target.value as typeof adjForm.movement_type })}>
+                  <option value="stock_in">Stock In (+)</option>
+                  <option value="stock_out">Stock Out (-)</option>
+                  <option value="adjustment">Set Exact Stock (=)</option>
+                </Select>
+              </div>
+              <div>
+                <Label>Quantity</Label>
+                <Input type="number" min="1" required value={adjForm.quantity} onChange={(e) => setAdjForm({ ...adjForm, quantity: e.target.value })} />
+              </div>
+              <div>
+                <Label>Reason *</Label>
+                <Input required value={adjForm.reason} onChange={(e) => setAdjForm({ ...adjForm, reason: e.target.value })} placeholder="e.g. Restock, damaged item, audit" />
+              </div>
+              <Button type="submit" className="w-full">Apply Stock Update</Button>
+            </form>
+          )}
 
-          <div className="overflow-hidden rounded-2xl border border-[#E4E7EB] bg-white lg:col-span-2">
+          <div className={`overflow-hidden rounded-2xl border border-[#E4E7EB] bg-white ${canEdit ? "lg:col-span-2" : ""}`}>
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FFF8FA] text-[10px] uppercase tracking-wider text-[#75616B]">
                 <tr>
@@ -185,7 +201,7 @@ export function InventoryClient() {
                   <th className="px-4 py-3">SKU</th>
                   <th className="px-4 py-3 text-center">Stock</th>
                   <th className="px-4 py-3 text-center">Min</th>
-                  <th className="px-4 py-3 text-right">Stock Value</th>
+                  {canEdit && <th className="px-4 py-3 text-right">Stock Value</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F3F5]">
@@ -199,7 +215,9 @@ export function InventoryClient() {
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-center text-[#75616B]">{p.min_stock_qty}</td>
-                    <td className="px-4 py-3 text-right font-bold tabular-nums">{formatINR(p.purchase_price_paise * p.stock_qty)}</td>
+                    {canEdit && (
+                      <td className="px-4 py-3 text-right font-bold tabular-nums">{formatINR(p.purchase_price_paise * p.stock_qty)}</td>
+                    )}
                   </tr>
                 ))}
               </tbody>

@@ -14,14 +14,14 @@ const VALID_KEYS = new Set<keyof WebsiteContentMap>([
 ]);
 
 export async function GET() {
-  const auth = await requireAdmin();
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const content = await db.getWebsiteContent();
   return NextResponse.json({ content });
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdmin(["super_admin", "manager"]);
+  const auth = await requireAdmin(["super_admin"]);
   if (auth.error) return auth.error;
   const body = await req.json();
   const key = body.key as keyof WebsiteContentMap;
