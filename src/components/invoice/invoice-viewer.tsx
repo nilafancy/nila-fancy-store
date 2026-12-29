@@ -139,9 +139,9 @@ export function InvoiceViewer({
           id="nila-printable-invoice"
           className={`rounded-xl border border-[#CFD5DC] bg-white text-[#24181E] shadow-sm ${
             format === "58mm"
-              ? "w-[220px] p-3 text-[11px] font-mono"
+              ? "w-[236px] p-3 text-[10px] font-mono"
               : format === "80mm"
-                ? "w-[302px] p-4 text-xs font-mono"
+                ? "w-[324px] p-4 text-[11px] font-mono"
                 : "w-full max-w-[740px] p-8 text-sm font-sans"
           }`}
         >
@@ -174,24 +174,24 @@ export function InvoiceViewer({
           {/* Line items */}
           <table className="w-full border-collapse">
             <thead>
-              <tr className={`border-y ${format === "a4" ? "border-[#D94B7F]/30 bg-[#FCEEF3]/60 text-xs" : "border-dashed border-[#A9B2BC] text-[10px]"}`}>
-                <th className="py-1.5 text-left font-semibold">Item</th>
-                <th className="py-1.5 text-center font-semibold">Qty</th>
-                <th className="py-1.5 text-right font-semibold">Rate</th>
-                <th className="py-1.5 text-right font-semibold">Total</th>
+              <tr className={`border-y ${format === "a4" ? "border-[#D94B7F]/30 bg-[#FCEEF3]/60 text-xs" : "border-dashed border-[#A9B2BC] text-[9.5px]"}`}>
+                <th className="py-1.5 pr-2 text-left font-semibold">Item</th>
+                <th className="py-1.5 px-1.5 text-center font-semibold whitespace-nowrap">Qty</th>
+                <th className="py-1.5 px-1.5 text-right font-semibold whitespace-nowrap">Rate</th>
+                <th className="py-1.5 pl-1.5 text-right font-semibold whitespace-nowrap">Total</th>
               </tr>
             </thead>
-            <tbody className={format === "a4" ? "divide-y divide-[#E4E7EB] text-xs" : "text-[10px]"}>
+            <tbody className={format === "a4" ? "divide-y divide-[#E4E7EB] text-xs" : format === "58mm" ? "text-[9px]" : "text-[9.5px]"}>
               {(order.items || []).map((item) => (
-                <tr key={item.id}>
-                  <td className="py-1.5 pr-1">
-                    <div className="font-medium">{item.product_name}</div>
-                    {item.variant_name && <div className="text-[9px] text-[#75616B]">{item.variant_name}</div>}
+                <tr key={item.id} className="align-top">
+                  <td className="py-1.5 pr-2">
+                    <div className="font-medium leading-tight">{item.product_name}</div>
+                    {item.variant_name && <div className="text-[8.5px] text-[#75616B]">{item.variant_name}</div>}
                     {format === "a4" && <div className="text-[10px] text-[#9A8790]">SKU: {item.sku} • GST {item.gst_percent}%</div>}
                   </td>
-                  <td className="py-1.5 text-center tabular-nums">{item.quantity}</td>
-                  <td className="py-1.5 text-right tabular-nums">{formatINR(item.unit_price_paise, true)}</td>
-                  <td className="py-1.5 text-right font-medium tabular-nums">{formatINR(item.total_paise, true)}</td>
+                  <td className="py-1.5 px-1.5 text-center tabular-nums whitespace-nowrap">{item.quantity}</td>
+                  <td className="py-1.5 px-1.5 text-right tabular-nums whitespace-nowrap">{formatINR(item.unit_price_paise, format === "a4")}</td>
+                  <td className="py-1.5 pl-1.5 text-right font-medium tabular-nums whitespace-nowrap">{formatINR(item.total_paise, format === "a4")}</td>
                 </tr>
               ))}
             </tbody>
