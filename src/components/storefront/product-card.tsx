@@ -109,13 +109,13 @@ export function ProductCard({ product }: { product: Product }) {
           {product.name}
         </Link>
 
-        <div className="mt-auto flex items-baseline justify-between gap-2 pt-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-bold tabular-nums text-[#24181E]">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <div className="min-w-0 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span className="text-sm font-bold tabular-nums text-[#24181E] sm:text-base">
               {formatINR(sellingPaise)}
             </span>
             {sellingPaise < product.price_paise && (
-              <span className="text-xs tabular-nums text-[#9A8790] line-through">
+              <span className="text-[11px] tabular-nums text-[#9A8790] line-through sm:text-xs">
                 {formatINR(product.price_paise)}
               </span>
             )}
@@ -135,7 +135,7 @@ export function ProductCard({ product }: { product: Product }) {
                 maxStock: product.stock_qty,
               })
             }
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#F0B4CA] bg-[#FCEEF3] text-[#9E2A55] transition hover:bg-[#D94B7F] hover:text-white disabled:opacity-40 sm:hidden"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F0B4CA] bg-[#FCEEF3] text-[#9E2A55] transition hover:bg-[#D94B7F] hover:text-white disabled:opacity-40 sm:hidden"
             aria-label="Add to bag"
           >
             <ShoppingBag className="h-3.5 w-3.5" />

@@ -344,14 +344,19 @@ export function PosClient({ settings }: { settings: StoreSettings }) {
             </div>
 
             {/* Customer Select */}
-            <div className="mb-3 grid gap-2 sm:grid-cols-2">
-              <Select value={selectedCustomerId} onChange={(e) => handleSelectCustomer(e.target.value)}>
+            <div className="mb-3 grid gap-2 sm:grid-cols-12">
+              <Select
+                className="sm:col-span-7 px-2.5 text-xs"
+                value={selectedCustomerId}
+                onChange={(e) => handleSelectCustomer(e.target.value)}
+              >
                 <option value="">Walk-in Customer</option>
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>{c.name} ({c.phone || "No ph"})</option>
                 ))}
               </Select>
               <Input
+                className="sm:col-span-5 text-xs"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 placeholder="Customer phone"

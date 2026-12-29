@@ -96,10 +96,10 @@ export function DashboardClient() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="font-display text-3xl font-semibold text-[#24181E]">Business Dashboard</h1>
-          <p className="text-xs text-[#75616B]">
-            Live metrics from real database records.
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#75616B]">
+            <span>Live metrics from real database records.</span>
             {data?.system && (
-              <span className="ml-2 rounded-full border border-[#CFD5DC] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-[#4A3740]">
+              <span className="inline-flex whitespace-nowrap rounded-full border border-[#CFD5DC] bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#4A3740]">
                 DB: {data.system.database} • Media: {data.system.storage}
               </span>
             )}
