@@ -1,0 +1,9 @@
+import { db } from "@/lib/db";
+import { PosClient } from "@/components/admin/pos-client";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminPosPage() {
+  const settings = await db.getStoreSettings();
+  return <PosClient settings={settings} />;
+}

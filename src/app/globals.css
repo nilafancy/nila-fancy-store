@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-blush-50: #FFF8FA;
+  --color-blush-100: #FCEEF3;
+  --color-blush-200: #F8D8E4;
+  --color-blush-300: #F0B4CA;
+  --color-rose-400: #E37BA4;
+  --color-rose-500: #D94B7F;
+  --color-rose-600: #BF3668;
+  --color-rose-700: #9E2A55;
+  --color-rose-800: #7D2143;
+  --color-rose-900: #591831;
+  --color-silver-50: #F8F9FA;
+  --color-silver-100: #F1F3F5;
+  --color-silver-200: #E4E7EB;
+  --color-silver-300: #CFD5DC;
+  --color-silver-400: #A9B2BC;
+  --color-silver-500: #7E8894;
+  --color-ink-900: #24181E;
+  --color-ink-700: #4A3740;
+  --color-ink-500: #75616B;
+  --color-ink-400: #9A8790;
+
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+:root {
+  --brand-primary: #D94B7F;
+  --brand-primary-dark: #9E2A55;
+  --brand-blush: #FCEEF3;
+  --brand-silver: #CFD5DC;
+  --surface: #FFFFFF;
+  --surface-subtle: #FFF8FA;
+  --ink: #24181E;
+  --ink-muted: #75616B;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF8FA;
+}
+::-webkit-scrollbar-thumb {
+  background: #E4E7EB;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F0B4CA;
+}
+
+/* Thermal & A4 print styles for invoices */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #nila-printable-invoice,
+  #nila-printable-invoice * {
+    visibility: visible;
+  }
+  #nila-printable-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out both;
+}

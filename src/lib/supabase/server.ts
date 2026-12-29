@@ -1,0 +1,33 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
+}
+
+let cachedAdmin: SupabaseClient | null = null;
+
+/**
+ * Server-only Supabase admin client using SUPABASE_SERVICE_ROLE_KEY.
+ * Never import this file in client components.
+ */
+export function getSupabaseAdmin(): SupabaseClient {
+  if (!isSupabaseConfigured()) {
+    throw new Error("Supabase environment variables are not configured.");
+  }
+  if (!cachedAdmin) {
+    cachedAdmin = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
+    );
+  }
+  return cachedAdmin;
+}
