@@ -3,8 +3,10 @@
 /.pnp
 .pnp.*
 
-# Next.js
+# Next.js / OpenNext / Cloudflare
 /.next/
+/.open-next/
+/.wrangler/
 /out/
 /build
 

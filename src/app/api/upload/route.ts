@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 
     // Primary: Cloudinary server-side signed upload with WebP optimization
     if (isCloudinaryConfigured()) {
-      const uploaded = await uploadBufferToCloudinary(buffer, folder);
+      const uploaded = await uploadBufferToCloudinary(buffer, folder, file.type);
       return NextResponse.json({
         url: uploaded.url,
         public_id: uploaded.public_id,
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     }
 
     // Local development fallback (gitignored public/uploads) when Cloudinary isn't set yet
-    if (process.env.VERCEL === "1") {
+    if (process.env.VERCEL === "1" || process.env.CF_PAGES === "1" || process.env.CLOUDFLARE === "1") {
       return NextResponse.json(
         { error: "Cloudinary credentials must be configured in production." },
         { status: 503 }

@@ -14,5 +14,5 @@ export async function POST(req: Request) {
   }
   const body = await req.json().catch(() => ({}));
   const folder = typeof body.folder === "string" ? body.folder : "products";
-  return NextResponse.json(createSignedUploadParams(folder));
+  return NextResponse.json(await createSignedUploadParams(folder));
 }

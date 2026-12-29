@@ -10,13 +10,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
-    unoptimized: false,
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "**.supabase.co" },
     ],
   },
-  serverExternalPackages: ["exceljs", "cloudinary"],
+  serverExternalPackages: ["exceljs"],
   async headers() {
     return [
       {

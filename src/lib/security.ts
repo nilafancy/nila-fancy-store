@@ -112,7 +112,7 @@ export function verifySession(token: string | undefined | null): SessionPayload 
 function shouldUseSecureCookie(): boolean {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
   if (siteUrl.startsWith("https://")) return true;
-  if (process.env.VERCEL === "1") return true;
+  if (process.env.VERCEL === "1" || process.env.CLOUDFLARE === "1" || process.env.CF_PAGES === "1") return true;
   return false;
 }
 
