@@ -14,11 +14,14 @@ Complete production-ready **E-Commerce Storefront + Retail POS Billing + Admin M
 
 | Link | Purpose |
 | :--- | :--- |
-| **[Open Live Store](https://nila-fancy-store.prakash-637.workers.dev/)** | Public online shopping boutique |
+| **[Open Live Store](https://nila-fancy-store.prakash-637.workers.dev/)** | Original online shopping boutique |
+| **[Open 3D Boutique (White & Dark Pink)](https://nila-fancy-store.nilafancystore.workers.dev/)** | Real-time Three.js WebGL2 3D diamonds & crystal hearts storefront |
 | **[Retail POS Billing](https://nila-fancy-store.prakash-637.workers.dev/admin/pos)** | Barcode scanner, thermal/A4 receipts & WhatsApp bills |
 | **[Admin Panel](https://nila-fancy-store.prakash-637.workers.dev/admin)** | Dashboard, products, pricing, orders, inventory, staff RBAC & audit logs |
-| **[Download Android APK (`nila-fancy-store.apk`)](https://nila-fancy-store.prakash-637.workers.dev/nila-fancy-store.apk)** | Direct download from Cloudflare (`v1.0.0`, 558 KB, Android 7.0–15) |
-| **[GitHub APK Copy (`releases/nila-fancy-store.apk`)](releases/nila-fancy-store.apk)** | Signed APK stored directly in GitHub (`v1.0.0`, SHA-256 `7f29441f...`) |
+| **[Download Android APK 3D (`nila-fancy-store-3d.apk`)](https://nila-fancy-store.nilafancystore.workers.dev/nila-fancy-store-3d.apk)** | New signed **NILA FANCY 3D** app (`v2.0.0`, 546 KB, Android 7.0–15, WebGL2) |
+| **[GitHub 3D APK (`releases/nila-fancy-store-3d.apk`)](releases/nila-fancy-store-3d.apk)** | Signed 3D APK stored in GitHub (`v2.0.0-3d`, SHA-256 `50d47071...`) |
+| **[Download Original APK (`nila-fancy-store.apk`)](https://nila-fancy-store.prakash-637.workers.dev/nila-fancy-store.apk)** | Original **NILA FANCY STORE** app (`v1.0.0`, 558 KB) |
+| **[GitHub Original APK (`releases/nila-fancy-store.apk`)](releases/nila-fancy-store.apk)** | Signed original APK stored in GitHub (`v1.0.0`, SHA-256 `7f29441f...`) |
 | **[GitHub Pages Launcher (`docs/`)](https://nilafancy.github.io/nila-fancy-store/)** | Public app launcher & QR portal *(enable in Settings → Pages → `gh-pages` branch on a public repo)* |
 
 ---
