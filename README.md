@@ -1,6 +1,24 @@
 # NILA FANCY STORE
 
-Complete production-ready **E-Commerce Storefront + Retail POS Billing + Admin Management Platform** built with **Next.js 15 App Router**, **TypeScript**, **Tailwind CSS**, **Recharts**, **Supabase PostgreSQL**, and **Cloudinary**.
+<p align="center">
+  <img src="public/images/nila-logo.png" alt="NILA FANCY STORE Logo" width="110" />
+</p>
+
+<p align="center"><strong>Shop • Shine • Smile</strong></p>
+
+Complete production-ready **E-Commerce Storefront + Retail POS Billing + Admin Management Platform + Android App** built with **Next.js 15 App Router**, **TypeScript**, **Tailwind CSS**, **Recharts**, **Supabase PostgreSQL**, **Cloudinary**, and **Cloudflare Workers**.
+
+---
+
+## Live Links & Android App
+
+| Link | Purpose |
+| :--- | :--- |
+| **[Open Live Store](https://nila-fancy-store.prakash-637.workers.dev/)** | Public online shopping boutique |
+| **[Retail POS Billing](https://nila-fancy-store.prakash-637.workers.dev/admin/pos)** | Barcode scanner, thermal/A4 receipts & WhatsApp bills |
+| **[Admin Panel](https://nila-fancy-store.prakash-637.workers.dev/admin)** | Dashboard, products, pricing, orders, inventory, staff RBAC & audit logs |
+| **[Download Android APK (`nila-fancy-store.apk`)](https://nila-fancy-store.prakash-637.workers.dev/nila-fancy-store.apk)** | Signed Android app (`v1.0.0`, 558 KB, Android 7.0–15) |
+| **[GitHub Pages Launcher (`docs/`)](https://nilafancy.github.io/nila-fancy-store/)** | Public app launcher & QR portal *(enable in Settings → Pages → `gh-pages` branch on a public repo)* |
 
 ---
 
@@ -29,7 +47,8 @@ Complete production-ready **E-Commerce Storefront + Retail POS Billing + Admin M
 - **Backend**: Next.js Server API Routes, Zod validation, ExcelJS, jsPDF
 - **Database**: Supabase PostgreSQL + Row Level Security + Atomic RPC Transactions
 - **Media Storage**: Cloudinary (signed server-side uploads, automatic WebP delivery, secure deletion)
-- **Hosting**: Vercel
+- **Hosting**: Cloudflare Workers (`@opennextjs/cloudflare`) + GitHub Pages launcher (`docs/` / `gh-pages`)
+- **Android App**: Native WebView wrapper (`android/`, signed APK)
 - **Source Control**: GitHub
 
 ---
