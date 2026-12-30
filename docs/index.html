@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NILA FANCY STORE — Online Store, Retail POS &amp; Android App</title>
+  <meta name="description" content="Shop • Shine • Smile — Launch the NILA FANCY STORE live boutique, Retail POS billing, Admin Panel, or download the official Android APK." />
+  <meta name="theme-color" content="#D94B7F" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink: #d94b7f;
+      --pink-dark: #9e2a55;
+      --blush: #fff8fa;
+      --blush-2: #fceef3;
+      --silver: #e4e7eb;
+      --silver-strong: #cfd5dc;
+      --ink: #24181e;
+      --muted: #75616b;
+      --emerald: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--blush) 0%, #ffffff 48%, var(--blush-2) 100%);
+      min-height: 100vh;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(240, 180, 202, 0.55);
+    }
+
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: contain;
+      border: 1px solid rgba(240, 180, 202, 0.7);
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(217, 75, 127, 0.14);
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: var(--pink-dark);
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d94b7f 0%, #b53264 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(217, 75, 127, 0.28);
+    }
+
+    .btn-android {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.24);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--silver-strong);
+    }
+
+    .btn-outline:hover { border-color: var(--pink); color: var(--pink-dark); }
+
+    .btn-sm { padding: 9px 16px; font-size: 12px; }
+
+    .hero {
+      padding: 40px 0 28px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pink-dark);
+      background: var(--blush-2);
+      border: 1px solid rgba(217, 75, 127, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.18);
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 4.4vw, 3.6rem);
+      line-height: 1.06;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    h1 em {
+      color: var(--pink-dark);
+      font-style: normal;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .meta-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .banner-card {
+      border-radius: 26px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid rgba(240, 180, 202, 0.7);
+      box-shadow: 0 20px 50px rgba(158, 42, 85, 0.14);
+    }
+
+    .banner-card img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+    }
+
+    .banner-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+      border-top: 1px solid var(--silver);
+    }
+
+    .banner-strip strong { color: var(--pink-dark); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 26px 0;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--silver);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 20px rgba(36, 24, 30, 0.04);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover { border-color: rgba(217, 75, 127, 0.55); transform: translateY(-2px); }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pink-dark);
+      background: var(--blush-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .card-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--pink-dark);
+      text-decoration: none;
+    }
+
+    .card-link:hover { text-decoration: underline; }
+
+    .qr-section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin: 22px 0 32px;
+    }
+
+    .qr-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #fff;
+      border: 1px solid rgba(240, 180, 202, 0.7);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .qr-card img {
+      width: 112px;
+      height: 112px;
+      border-radius: 14px;
+      border: 1px solid var(--silver);
+      flex-shrink: 0;
+      background: #fff;
+      padding: 4px;
+    }
+
+    .qr-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .qr-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+
+    .info-box {
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--silver);
+      padding: 16px 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 34px;
+    }
+
+    .info-box strong { color: var(--ink); }
+
+    footer {
+      border-top: 1px solid rgba(240, 180, 202, 0.55);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 22px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .foot-inner a { color: var(--pink-dark); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; padding-top: 28px; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .qr-section { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .qr-card { flex-direction: column; text-align: center; }
+      .actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a href="./" class="brand">
+        <img src="./nila-logo.png" alt="NILA FANCY STORE Logo" />
+        <div class="brand-text">
+          <strong>NILA FANCY STORE</strong>
+          <span>Shop • Shine • Smile</span>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a class="btn btn-outline btn-sm" href="./nila-fancy-store.apk" download>Android APK</a>
+        <a class="btn btn-primary btn-sm" href="https://nila-fancy-store.prakash-637.workers.dev/">Open Store</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Live App Launcher &amp; Android Download Hub
+        </div>
+        <h1 class="font-display">
+          Welcome to <em>NILA FANCY STORE</em>
+        </h1>
+        <p class="lead">
+          Your complete pink &amp; silver fashion boutique — Hair Accessories, Cosmetics, Jewellery, Bags, Kids Fancy Items &amp; Gifts — plus Retail POS billing, WhatsApp bill sharing, and Admin management.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://nila-fancy-store.prakash-637.workers.dev/">
+            Open Live Store ↗
+          </a>
+          <a class="btn btn-android" href="./nila-fancy-store.apk" download="nila-fancy-store.apk">
+            ⬇ Download Android APK
+          </a>
+          <a class="btn btn-outline" href="https://nila-fancy-store.prakash-637.workers.dev/admin/pos">
+            Retail POS
+          </a>
+        </div>
+        <p class="meta-note">
+          Android App v1.0.0 · 558 KB · Android 7.0 – 15 · Signed APK (v2 &amp; v3)
+        </p>
+      </div>
+
+      <div class="banner-card">
+        <img src="./nila-brand-banner.jpg" alt="NILA FANCY STORE Brand Banner" />
+        <div class="banner-strip">
+          <span><strong>Shop • Shine • Smile</strong></span>
+          <span>Live on Cloudflare Workers &amp; Supabase</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div>
+          <span class="card-badge">Customers</span>
+          <h3>Online Boutique</h3>
+          <p>Browse categories, search products, add to wishlist/cart, and pay via UPI QR, COD, or Pay at Store.</p>
+        </div>
+        <a class="card-link" href="https://nila-fancy-store.prakash-637.workers.dev/shop">Browse Shop →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-badge">Staff Billing</span>
+          <h3>Retail POS</h3>
+          <p>Barcode scanning, 58mm / 80mm thermal &amp; A4 invoices, stock check, and 1-tap WhatsApp bill copy sending.</p>
+        </div>
+        <a class="card-link" href="https://nila-fancy-store.prakash-637.workers.dev/admin/pos">Launch POS →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-badge">Super Admin</span>
+          <h3>Admin Dashboard</h3>
+          <p>Full control over products, prices, inventory, orders, payment verification, staff RBAC, reports &amp; audit logs.</p>
+        </div>
+        <a class="card-link" href="https://nila-fancy-store.prakash-637.workers.dev/admin">Open Admin →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="card-badge">Orders</span>
+          <h3>Track Order</h3>
+          <p>Look up order progress, payment verification status, and download or print your tax invoice anytime.</p>
+        </div>
+        <a class="card-link" href="https://nila-fancy-store.prakash-637.workers.dev/track-order">Track Order →</a>
+      </div>
+    </section>
+
+    <section class="qr-section">
+      <div class="qr-card">
+        <img src="./qr-store.png" alt="Scan to open NILA FANCY STORE" />
+        <div>
+          <h3>Scan to Open Live Store</h3>
+          <p>Works on any phone or tablet. In Chrome, tap <strong>⋮ → Install app</strong> to add it straight to your home screen.</p>
+          <a class="btn btn-outline btn-sm" href="https://nila-fancy-store.prakash-637.workers.dev/">Open Live URL</a>
+        </div>
+      </div>
+
+      <div class="qr-card">
+        <img src="./qr-apk.png" alt="Scan to download Android APK" />
+        <div>
+          <h3>Scan to Download Android App</h3>
+          <p>Direct APK install with native WhatsApp billing, Android Print Manager, PDF downloads &amp; POS icon shortcut.</p>
+          <a class="btn btn-android btn-sm" href="./nila-fancy-store.apk" download="nila-fancy-store.apk">Download APK (558 KB)</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="info-box">
+      <strong>How Hosting Works:</strong> GitHub Pages hosts static sites only and cannot run server-side APIs, login cookies, or database secrets. This GitHub Pages portal launches your full-stack <strong>NILA FANCY STORE</strong> app hosted securely on <strong>Cloudflare Workers</strong> (<a href="https://nila-fancy-store.prakash-637.workers.dev/" style="color:#9e2a55;">nila-fancy-store.prakash-637.workers.dev</a>) with <strong>Supabase PostgreSQL</strong> and <strong>Cloudinary</strong>.
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>© 2026 <strong>NILA FANCY STORE</strong> — Shop • Shine • Smile</span>
+      <span style="display:flex;gap:14px;">
+        <a href="https://github.com/nilafancy/nila-fancy-store">GitHub Repository</a>
+        <a href="https://nila-fancy-store.prakash-637.workers.dev/">Live App</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
