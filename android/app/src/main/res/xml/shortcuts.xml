@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="pos"
+        android:shortcutShortLabel="@string/shortcut_pos">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://nila-fancy-store.prakash-637.workers.dev/admin/pos"
+            android:targetClass="com.nilafancystore.app.MainActivity"
+            android:targetPackage="com.nilafancystore.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="admin"
+        android:shortcutShortLabel="@string/shortcut_admin">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://nila-fancy-store.prakash-637.workers.dev/admin"
+            android:targetClass="com.nilafancystore.app.MainActivity"
+            android:targetPackage="com.nilafancystore.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="shop"
+        android:shortcutShortLabel="@string/shortcut_shop">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="https://nila-fancy-store.prakash-637.workers.dev/shop"
+            android:targetClass="com.nilafancystore.app.MainActivity"
+            android:targetPackage="com.nilafancystore.app" />
+    </shortcut>
+</shortcuts>

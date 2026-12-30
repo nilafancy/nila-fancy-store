@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NILA FANCY STORE</string>
+    <string name="store_tagline">Shop • Shine • Smile</string>
+    <string name="base_url">https://nila-fancy-store.prakash-637.workers.dev</string>
+    <string name="shortcut_shop">Shop Store</string>
+    <string name="shortcut_pos">Retail POS</string>
+    <string name="shortcut_admin">Admin Panel</string>
+</resources>

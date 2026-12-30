@@ -35,3 +35,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 coverage/
+
+# Android build artifacts & signing keys (NEVER commit keystores or APKs)
+/android/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+

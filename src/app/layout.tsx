@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import { Toaster } from "sonner";
 import { db } from "@/lib/db";
@@ -18,6 +18,12 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#D94B7F",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await db.getStoreSettings().catch(() => null);
   return {
@@ -25,6 +31,14 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       settings?.seo_description ||
       "Premium pink & silver boutique offering hair accessories, cosmetics, silver jewellery, bags, kids fancy items, and curated gifts.",
+    appleWebApp: {
+      capable: true,
+      title: "NILA FANCY STORE",
+      statusBarStyle: "default",
+    },
+    icons: {
+      apple: "/images/icon-192.png",
+    },
   };
 }
 

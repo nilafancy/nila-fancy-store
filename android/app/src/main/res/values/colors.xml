@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#D94B7F</color>
+    <color name="brand_primary_dark">#B53264</color>
+    <color name="brand_blush">#FFF8FA</color>
+    <color name="brand_blush_bg">#FCEEF3</color>
+    <color name="brand_ink">#24181E</color>
+    <color name="brand_muted">#75616B</color>
+</resources>
